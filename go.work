@@ -1,0 +1,9 @@
+go 1.24
+
+use (
+    ./shared/utils
+    ./shared/features
+    ./shared/security
+    ./services/notification-ms
+    ./services/hr-ms
+)

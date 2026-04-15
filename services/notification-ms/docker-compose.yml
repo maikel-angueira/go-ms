@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: notification-ms-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: notification_ms
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  notification-ms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notification-ms
+    ports:
+      - "8080:8080"
+    environment:
+      NOTIFICATION_DATABASE_HOST: postgres
+      NOTIFICATION_DATABASE_PORT: 5432
+      NOTIFICATION_DATABASE_USER: postgres
+      NOTIFICATION_DATABASE_PASSWORD: postgres
+      NOTIFICATION_DATABASE_DATABASE: notification_ms
+      NOTIFICATION_DATABASE_SSLMODE: disable
+      NOTIFICATION_LOG_LEVEL: info
+      NOTIFICATION_LOG_FORMAT: json
+      NOTIFICATION_SERVER_PORT: "8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
